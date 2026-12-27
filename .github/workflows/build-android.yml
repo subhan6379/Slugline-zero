@@ -30,8 +30,13 @@ jobs:
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
           mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VER}/
 
-      - name: Setup Android SDK & Debug Keystore
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-34
+            build-tools;34.0.0
 
       - name: Generate Debug Keystore
         run: |

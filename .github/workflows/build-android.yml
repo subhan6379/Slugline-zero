@@ -52,6 +52,20 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storetype PKCS12 \
             -dname "CN=Android Debug,O=Android,C=US"
+          ls -la "$HOME/.android/debug.keystore"
+
+      - name: Ensure project.godot exists
+        run: |
+          if [ ! -f project.godot ]; then
+            cat << 'EOF' > project.godot
+          config_version=5
+
+          [application]
+
+          config/name="Slugline Zero"
+          config/features=PackedStringArray("4.3", "Mobile")
+          EOF
+          fi
 
       - name: Create export_presets.cfg
         run: |
@@ -87,14 +101,11 @@ jobs:
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p build
           godot --headless --editor --quit --import || true
-          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk
+          godot --headless --export-debug "Android" build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

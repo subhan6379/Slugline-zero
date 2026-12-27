@@ -51,7 +51,7 @@ jobs:
 
       - name: Create export_presets.cfg
         run: |
-          cat << 'EOF' > export_presets.cfg
+          cat << EOF > export_presets.cfg
           [preset.0]
 
           name="Android"
@@ -74,7 +74,7 @@ jobs:
           package/name="Slugline Zero"
           architectures/arm64-v8a=true
           architectures/armeabi-v7a=false
-          keystore/debug="~/.android/debug.keystore"
+          keystore/debug="$HOME/.android/debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
@@ -82,7 +82,10 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --export-debug "Android" build/SluglineZero-debug.apk
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

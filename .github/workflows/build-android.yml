@@ -55,7 +55,6 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storetype PKCS12 \
             -dname "CN=Android Debug,O=Android,C=US"
-          ls -la "$HOME/.android/debug.keystore"
 
       - name: Ensure project.godot exists
         run: |
@@ -72,7 +71,7 @@ jobs:
 
       - name: Create export_presets.cfg
         run: |
-          cat << EOF > export_presets.cfg
+          cat << 'EOF' > export_presets.cfg
           [preset.0]
 
           name="Android"
@@ -95,7 +94,7 @@ jobs:
           package/name="Slugline Zero"
           architectures/arm64-v8a=true
           architectures/armeabi-v7a=false
-          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug=""
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
@@ -107,17 +106,21 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb start-server || true
-          mkdir -p build "$HOME/.config/godot"
-          cat << EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
-          [gd_resource type="EditorSettings" format=3]
+          mkdir -p build
 
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          cat << 'EOF' > /tmp/set_android_sdk.gd
+          @tool
+          extends EditorScript
+          func _run():
+          	var es = EditorInterface.get_editor_settings()
+          	es.set_setting("export/android/android_sdk_path", OS.get_environment("ANDROID_HOME"))
+          	es.set_setting("export/android/java_sdk_path", OS.get_environment("JAVA_HOME"))
+          	es.set_setting("export/android/debug_keystore", OS.get_environment("HOME") + "/.android/debug.keystore")
+          	es.set_setting("export/android/debug_keystore_user", "androiddebugkey")
+          	es.set_setting("export/android/debug_keystore_pass", "android")
+          	EditorInterface.save_editor_settings()
           EOF
+
           godot --headless --editor --quit --import || true
           godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk
 

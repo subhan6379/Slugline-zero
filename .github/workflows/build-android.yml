@@ -100,24 +100,26 @@ jobs:
           keystore/debug_password="android"
           EOF
 
-      - name: Configure Godot EditorSettings & Export APK
+      - name: Export Android APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server || true
           mkdir -p build "$HOME/.config/godot"
           cat << EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
           godot --headless --editor --quit --import || true
-          godot --headless --export-debug "Android" build/SluglineZero-debug.apk
+          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

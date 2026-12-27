@@ -30,7 +30,11 @@ jobs:
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
           mkdir -p "$TEMPLATE_DIR" /tmp/templates
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
-          find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
+          if [ -d /tmp/templates/templates ]; then
+            mv /tmp/templates/templates/* "$TEMPLATE_DIR/"
+          else
+            find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
+          fi
           ls -la "$TEMPLATE_DIR"
 
       - name: Setup Android SDK
@@ -71,7 +75,7 @@ jobs:
 
       - name: Create export_presets.cfg
         run: |
-          cat << 'EOF' > export_presets.cfg
+          cat << EOF > export_presets.cfg
           [preset.0]
 
           name="Android"
@@ -94,18 +98,17 @@ jobs:
           package/name="Slugline Zero"
           architectures/arm64-v8a=true
           architectures/armeabi-v7a=false
-          keystore/debug=""
+          keystore/debug="$HOME/.android/debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
 
-      - name: Export Android APK
+      - name: Configure Godot & Export APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb start-server || true
           mkdir -p build
 
           cat << 'EOF' > /tmp/set_android_sdk.gd
@@ -122,6 +125,7 @@ jobs:
           EOF
 
           godot --headless --editor --quit --import || true
+          godot --headless --script /tmp/set_android_sdk.gd --quit || true
           godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact

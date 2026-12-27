@@ -21,14 +21,17 @@ jobs:
       - name: Install Godot 4.3 & Export Templates
         run: |
           GODOT_VER="4.3-stable"
+          GODOT_TEMPLATE_VER="4.3.stable"
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip"
           unzip -q "Godot_v${GODOT_VER}_linux.x86_64.zip"
           mv "Godot_v${GODOT_VER}_linux.x86_64" /usr/local/bin/godot
 
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VER}
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_VER}
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
-          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VER}/
+          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_VER}/
+          test -f ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_VER}/android_debug.apk
+          test -f ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_VER}/android_release.apk
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3

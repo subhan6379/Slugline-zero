@@ -6,11 +6,7 @@ extends Node2D
 var screen_size := Vector2.ZERO
 var touch_actions: Dictionary = {}
 var button_rects: Dictionary = {}
-var button_nodes: Dictionary = {}
 var active_actions: Dictionary = {}
-
-var crouch_active := false
-var prone_active := false
 
 const MOVE_SIZE := Vector2(92, 62)
 const ACTION_SIZE := Vector2(96, 64)
@@ -30,66 +26,52 @@ func create_mobile_controls() -> void:
     ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(ui)
 
-    # LEFT MOVEMENT CONTROLS
-    add_button(ui, "LEFT", Vector2(26, screen_size.y - 136), MOVE_SIZE)
-    add_button(ui, "RIGHT", Vector2(126, screen_size.y - 136), MOVE_SIZE)
-    add_button(ui, "UP", Vector2(76, screen_size.y - 206), MOVE_SIZE)
-    add_button(ui, "DOWN", Vector2(76, screen_size.y - 66), MOVE_SIZE)
+    add_button(ui, "LEFT", Vector2(25, screen_size.y - 135), MOVE_SIZE)
+    add_button(ui, "RIGHT", Vector2(125, screen_size.y - 135), MOVE_SIZE)
+    add_button(ui, "UP", Vector2(75, screen_size.y - 205), MOVE_SIZE)
+    add_button(ui, "DOWN", Vector2(75, screen_size.y - 65), MOVE_SIZE)
 
-    # RIGHT ACTION CONTROLS
-    add_button(ui, "FIRE", Vector2(screen_size.x - 128, screen_size.y - 165), FIRE_SIZE)
-    add_button(ui, "JUMP", Vector2(screen_size.x - 128, screen_size.y - 80), ACTION_SIZE)
-    add_button(ui, "BOMB", Vector2(screen_size.x - 236, screen_size.y - 165), ACTION_SIZE)
-    add_button(ui, "CROUCH", Vector2(screen_size.x - 340, screen_size.y - 90), ACTION_SIZE)
-    add_button(ui, "PRONE", Vector2(screen_size.x - 236, screen_size.y - 90), ACTION_SIZE)
-
-func create_button_style(pressed: bool, action: String) -> StyleBoxFlat:
-    var style := StyleBoxFlat.new()
-
-    style.set_corner_radius_all(14)
-    style.set_border_width_all(2)
-    style.shadow_size = 5
-    style.shadow_offset = Vector2(0, 3)
-
-    if pressed:
-        style.bg_color = Color(0.55, 0.35, 0.10, 0.98)
-        style.border_color = Color(1.0, 0.82, 0.35, 1.0)
-    else:
-        style.bg_color = Color(0.025, 0.065, 0.075, 0.88)
-        style.border_color = Color(0.72, 0.58, 0.28, 0.95)
-
-    if action == "FIRE":
-        if pressed:
-            style.bg_color = Color(0.75, 0.12, 0.07, 1.0)
-        else:
-            style.bg_color = Color(0.28, 0.055, 0.045, 0.95)
-            style.border_color = Color(0.95, 0.35, 0.20, 1.0)
-
-    return style
+    add_button(ui, "FIRE", Vector2(screen_size.x - 125, screen_size.y - 165), FIRE_SIZE)
+    add_button(ui, "JUMP", Vector2(screen_size.x - 125, screen_size.y - 78), ACTION_SIZE)
+    add_button(ui, "BOMB", Vector2(screen_size.x - 235, screen_size.y - 165), ACTION_SIZE)
+    add_button(ui, "CROUCH", Vector2(screen_size.x - 345, screen_size.y - 78), ACTION_SIZE)
+    add_button(ui, "PRONE", Vector2(screen_size.x - 235, screen_size.y - 78), ACTION_SIZE)
 
 func add_button(parent: Control, label: String, pos: Vector2, button_size: Vector2) -> void:
     var button := Button.new()
-
     button.text = label
     button.position = pos
     button.size = button_size
     button.focus_mode = Control.FOCUS_NONE
     button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    button.toggle_mode = true
+    button.add_theme_font_size_override("font_size", 15)
+    button.add_theme_color_override("font_color", Color(0.95, 0.92, 0.78))
 
-    button.add_theme_font_size_override("font_size", 17 if label == "FIRE" else 14)
-    button.add_theme_color_override("font_color", Color(0.95, 0.93, 0.82, 1))
-    button.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.055, 0.075, 0.075, 0.88)
+    normal.border_color = Color(0.68, 0.55, 0.27, 1)
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(10)
+    normal.content_margin_left = 5
+    normal.content_margin_right = 5
 
-    button.add_theme_stylebox_override("normal", create_button_style(false, label))
-    button.add_theme_stylebox_override("pressed", create_button_style(true, label))
-    button.add_theme_stylebox_override("hover", create_button_style(false, label))
-    button.add_theme_stylebox_override("focus", create_button_style(false, label))
+    var pressed := StyleBoxFlat.new()
+    pressed.bg_color = Color(0.32, 0.28, 0.14, 0.95)
+    pressed.border_color = Color(1.0, 0.78, 0.30, 1)
+    pressed.set_border_width_all(3)
+    pressed.set_corner_radius_all(10)
 
+    if label == "FIRE":
+        normal.bg_color = Color(0.35, 0.07, 0.055, 0.95)
+        normal.border_color = Color(0.95, 0.25, 0.15, 1)
+        pressed.bg_color = Color(0.75, 0.12, 0.08, 1)
+
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_stylebox_override("hover", normal)
     parent.add_child(button)
 
     button_rects[label] = Rect2(pos, button_size)
-    button_nodes[label] = button
     active_actions[label] = false
 
 func _input(event: InputEvent) -> void:
@@ -104,7 +86,6 @@ func _input(event: InputEvent) -> void:
 
 func press_touch(index: int, position: Vector2) -> void:
     var action := find_button(position)
-
     if action == "":
         return
 
@@ -139,7 +120,6 @@ func update_touch_position(index: int, position: Vector2) -> void:
 func find_button(position: Vector2) -> String:
     for label in button_rects:
         var rect: Rect2 = button_rects[label]
-
         if rect.has_point(position):
             return label
 
@@ -148,45 +128,31 @@ func find_button(position: Vector2) -> String:
 func update_action(action: String, pressed: bool) -> void:
     active_actions[action] = pressed
 
-    if button_nodes.has(action):
-        button_nodes[action].button_pressed = pressed
-
-    # MOVEMENT
     var move_value := 0.0
-
     if active_actions["LEFT"]:
         move_value -= 1.0
-
     if active_actions["RIGHT"]:
         move_value += 1.0
 
     player.set_touch_move(move_value)
 
-    # AIM
     var aim_value := 0.0
-
     if active_actions["UP"]:
         aim_value -= 1.0
-
     if active_actions["DOWN"]:
         aim_value += 1.0
 
     player.set_touch_aim(Vector2(0, aim_value))
-
-    # CONTINUOUS FIRE
     player.set_fire_pressed(active_actions["FIRE"])
 
-    # JUMP
     if action == "JUMP" and pressed:
         player.trigger_jump()
 
-    # BOMB
     if action == "BOMB" and pressed:
         player.throw_bomb()
 
-    # CROUCH AND PRONE
-    crouch_active = active_actions["CROUCH"]
-    prone_active = active_actions["PRONE"]
+    var crouch_active: bool = active_actions["CROUCH"]
+    var prone_active: bool = active_actions["PRONE"]
 
     if crouch_active and prone_active:
         crouch_active = false

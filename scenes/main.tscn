@@ -1,10 +1,11 @@
 
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="3_bullet"]
 [ext_resource type="PackedScene" path="res://scenes/grenade.tscn" id="4_grenade"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5_enemy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1280, 40)
@@ -107,3 +108,35 @@ polygon = PackedVector2Array(12, -9, 36, -9, 36, -5, 12, -5)
 
 [node name="Muzzle" type="Marker2D" parent="Player"]
 position = Vector2(28, -8)
+
+[node name="ProneVisual" type="Node2D" parent="Player"]
+visible = false
+
+[node name="ProneBody" type="Polygon2D" parent="Player/ProneVisual"]
+color = Color(0.25, 0.34, 0.22, 1)
+polygon = PackedVector2Array(-30, 13, 17, 13, 29, 17, 20, 25, -25, 25, -36, 19)
+
+[node name="ProneVest" type="Polygon2D" parent="Player/ProneVisual"]
+color = Color(0.37, 0.40, 0.25, 1)
+polygon = PackedVector2Array(-13, 14, 14, 14, 20, 18, 14, 22, -15, 22)
+
+[node name="ProneHead" type="Polygon2D" parent="Player/ProneVisual"]
+color = Color(0.68, 0.48, 0.32, 1)
+polygon = PackedVector2Array(-43, 14, -32, 11, -25, 15, -25, 22, -34, 25, -43, 21)
+
+[node name="ProneHelmet" type="Polygon2D" parent="Player/ProneVisual"]
+color = Color(0.22, 0.30, 0.18, 1)
+polygon = PackedVector2Array(-42, 14, -38, 9, -29, 9, -25, 14, -31, 16, -40, 16)
+
+[node name="ProneRifle" type="Polygon2D" parent="Player/ProneVisual"]
+color = Color(0.10, 0.12, 0.11, 1)
+polygon = PackedVector2Array(17, 14, 43, 14, 43, 17, 17, 17)
+
+[node name="Enemy1" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(600, 650)
+
+[node name="Enemy2" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(930, 650)
+
+[node name="Enemy3" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(1150, 650)

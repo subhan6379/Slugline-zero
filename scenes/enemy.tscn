@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_enemy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
+size = Vector2(40, 60)
+
+[node name="Enemy" type="CharacterBody2D"]
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_enemy")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.48, 0.20, 0.16, 1)
+polygon = PackedVector2Array(-14, -20, 14, -20, 16, 12, 10, 20, -10, 20, -16, 10)
+
+[node name="Vest" type="Polygon2D" parent="."]
+color = Color(0.62, 0.30, 0.20, 1)
+polygon = PackedVector2Array(-10, -14, 10, -14, 12, 10, -11, 10)
+
+[node name="Head" type="Polygon2D" parent="."]
+color = Color(0.68, 0.48, 0.32, 1)
+polygon = PackedVector2Array(-8, -32, 8, -32, 9, -20, 5, -15, -5, -15, -9, -20)
+
+[node name="Helmet" type="Polygon2D" parent="."]
+color = Color(0.30, 0.20, 0.16, 1)
+polygon = PackedVector2Array(-11, -27, -8, -38, 7, -38, 12, -27, 7, -25, -8, -25)
+
+[node name="Rifle" type="Polygon2D" parent="."]
+color = Color(0.10, 0.12, 0.11, 1)
+polygon = PackedVector2Array(-36, -9, -12, -9, -12, -5, -36, -5)

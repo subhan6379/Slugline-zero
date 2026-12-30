@@ -10,6 +10,7 @@ extends CharacterBody2D
 
 @onready var muzzle: Marker2D = $Muzzle
 @onready var sprite: Node2D = $Sprite2D
+@onready var prone_visual: Node2D = $ProneVisual
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
@@ -27,6 +28,7 @@ var prone: bool = false
 const STAND_HEIGHT := 60.0
 const CROUCH_HEIGHT := 38.0
 const PRONE_HEIGHT := 18.0
+const WORLD_WIDTH := 1280.0
 
 func _ready() -> void:
     setup_keyboard_controls()
@@ -74,7 +76,7 @@ func _physics_process(delta: float) -> void:
     if crouching:
         move_speed *= 0.5
     elif prone:
-        move_speed = 0.0
+        move_speed *= 0.35
 
     velocity.x = input_x * move_speed
 
@@ -82,12 +84,15 @@ func _physics_process(delta: float) -> void:
         trigger_jump()
 
     move_and_slide()
+    var half_width := (collision_shape.shape as RectangleShape2D).size.x / 2.0
+    global_position.x = clampf(global_position.x, half_width, WORLD_WIDTH - half_width)
 
     if fire_held or Input.is_action_pressed("shoot"):
         trigger_fire()
 
 func update_sprite_direction() -> void:
     sprite.scale.x = float(facing)
+    prone_visual.scale.x = float(facing)
 
 func set_touch_move(value: float) -> void:
     touch_move_x = clampf(value, -1.0, 1.0)
@@ -127,29 +132,43 @@ func set_prone(active: bool) -> void:
 
 func update_stance() -> void:
     var height := STAND_HEIGHT
+    var width := 40.0
 
     if crouching:
         height = CROUCH_HEIGHT
     elif prone:
         height = PRONE_HEIGHT
+        width = 60.0
 
     var player_shape := collision_shape.shape as RectangleShape2D
-    player_shape.size.y = height
+    player_shape.size = Vector2(width, height)
 
     var offset := (STAND_HEIGHT - height) / 2.0
 
     collision_shape.position.y = offset
+    sprite.visible = not prone
     sprite.position.y = offset
     sprite.scale = Vector2(float(facing), height / STAND_HEIGHT)
+    prone_visual.visible = prone
+    prone_visual.scale.x = float(facing)
 
     update_aim()
 
 func update_aim() -> void:
-    muzzle.position.x = 28.0 * float(facing)
-    muzzle.position.y = -8.0 + (aim_vertical * 20.0)
+    if prone:
+        muzzle.position.x = 38.0 * float(facing)
+        muzzle.position.y = 14.0
+    elif absf(aim_vertical) > 0.1:
+        muzzle.position.x = 10.0 * float(facing)
+        muzzle.position.y = -25.0 if aim_vertical < 0.0 else 20.0
+    else:
+        muzzle.position.x = 28.0 * float(facing)
+        muzzle.position.y = -8.0
 
 func get_aim_direction() -> Vector2:
-    return Vector2(float(facing), aim_vertical).normalized()
+    if absf(aim_vertical) > 0.1:
+        return Vector2.UP if aim_vertical < 0.0 else Vector2.DOWN
+    return Vector2(float(facing), 0.0)
 
 func trigger_fire() -> void:
     if cooldown_timer > 0.0 or bullet_scene == null:

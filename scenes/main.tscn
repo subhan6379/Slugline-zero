@@ -1,11 +1,15 @@
 
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="3_bullet"]
 [ext_resource type="PackedScene" path="res://scenes/grenade.tscn" id="4_grenade"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5_enemy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.svg" id="6_player_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_prone.svg" id="7_prone_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/supply_crate.svg" id="8_crate_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armored_wreck.svg" id="9_wreck_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(3840, 40)
@@ -57,30 +61,24 @@ position = Vector2(820, 600)
 color = Color(0.58, 0.48, 0.30, 1)
 polygon = PackedVector2Array(-65, 0, -60, -20, -20, -25, 20, -20, 65, -15, 68, 0)
 
-[node name="Crate" type="Polygon2D" parent="."]
-position = Vector2(1080, 635)
-color = Color(0.30, 0.23, 0.14, 1)
-polygon = PackedVector2Array(-35, -45, 35, -45, 35, 0, -35, 0)
-
-[node name="CrateDetail" type="Polygon2D" parent="."]
-position = Vector2(1080, 635)
-color = Color(0.48, 0.36, 0.20, 1)
-polygon = PackedVector2Array(-29, -39, 29, -39, 29, -34, -29, -34, -29, -5, 29, -5, 29, 0, -29, 0)
+[node name="Crate" type="Sprite2D" parent="."]
+position = Vector2(1080, 660)
+texture = ExtResource("8_crate_sprite")
 
 [node name="Cover2" type="Polygon2D" parent="."]
 position = Vector2(1780, 620)
 color = Color(0.30, 0.28, 0.20, 1)
 polygon = PackedVector2Array(-115, 0, -95, -32, -62, -45, -25, -36, 18, -50, 62, -34, 96, -42, 115, 0)
 
-[node name="Crate2" type="Polygon2D" parent="."]
-position = Vector2(2420, 635)
-color = Color(0.30, 0.23, 0.14, 1)
-polygon = PackedVector2Array(-38, -48, 38, -48, 38, 0, -38, 0)
+[node name="Crate2" type="Sprite2D" parent="."]
+position = Vector2(2420, 658)
+texture = ExtResource("8_crate_sprite")
+scale = Vector2(1.1, 1.1)
 
-[node name="Crate2Detail" type="Polygon2D" parent="."]
-position = Vector2(2420, 635)
-color = Color(0.48, 0.36, 0.20, 1)
-polygon = PackedVector2Array(-31, -42, 31, -42, 31, -36, -31, -36, -31, -6, 31, -6, 31, 0, -31, 0)
+[node name="ArmoredWreck" type="Sprite2D" parent="."]
+position = Vector2(2180, 637)
+texture = ExtResource("9_wreck_sprite")
+scale = Vector2(1.45, 1.15)
 
 [node name="Cover3" type="Polygon2D" parent="."]
 position = Vector2(3210, 620)
@@ -114,65 +112,17 @@ limit_bottom = 720
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Sprite2D" type="Node2D" parent="Player"]
-
-[node name="Legs" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.20, 0.25, 0.17, 1)
-polygon = PackedVector2Array(-12, 10, 0, 10, -3, 30, -14, 30, -16, 25)
-
-[node name="LegsRight" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.26, 0.30, 0.20, 1)
-polygon = PackedVector2Array(0, 10, 12, 10, 16, 25, 13, 30, 3, 30)
-
-[node name="Body" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.25, 0.34, 0.22, 1)
-polygon = PackedVector2Array(-12, -20, 12, -20, 15, 12, 9, 20, -10, 20, -15, 10)
-
-[node name="Vest" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.37, 0.40, 0.25, 1)
-polygon = PackedVector2Array(-9, -15, 9, -15, 11, 10, -10, 10)
-
-[node name="Head" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.68, 0.48, 0.32, 1)
-polygon = PackedVector2Array(-8, -32, 8, -32, 9, -20, 5, -15, -5, -15, -9, -20)
-
-[node name="Helmet" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.22, 0.30, 0.18, 1)
-polygon = PackedVector2Array(-11, -27, -8, -38, 7, -38, 12, -27, 7, -25, -8, -25)
-
-[node name="Arm" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.29, 0.37, 0.23, 1)
-polygon = PackedVector2Array(7, -15, 17, -11, 24, -3, 19, 2, 10, -5)
-
-[node name="Rifle" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.10, 0.12, 0.11, 1)
-polygon = PackedVector2Array(12, -9, 36, -9, 36, -5, 12, -5)
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource("6_player_sprite")
 
 [node name="Muzzle" type="Marker2D" parent="Player"]
 position = Vector2(28, -8)
 
-[node name="ProneVisual" type="Node2D" parent="Player"]
+[node name="ProneVisual" type="Sprite2D" parent="Player"]
 visible = false
-
-[node name="ProneBody" type="Polygon2D" parent="Player/ProneVisual"]
-color = Color(0.25, 0.34, 0.22, 1)
-polygon = PackedVector2Array(-30, 13, 17, 13, 29, 17, 20, 25, -25, 25, -36, 19)
-
-[node name="ProneVest" type="Polygon2D" parent="Player/ProneVisual"]
-color = Color(0.37, 0.40, 0.25, 1)
-polygon = PackedVector2Array(-13, 14, 14, 14, 20, 18, 14, 22, -15, 22)
-
-[node name="ProneHead" type="Polygon2D" parent="Player/ProneVisual"]
-color = Color(0.68, 0.48, 0.32, 1)
-polygon = PackedVector2Array(-43, 14, -32, 11, -25, 15, -25, 22, -34, 25, -43, 21)
-
-[node name="ProneHelmet" type="Polygon2D" parent="Player/ProneVisual"]
-color = Color(0.22, 0.30, 0.18, 1)
-polygon = PackedVector2Array(-42, 14, -38, 9, -29, 9, -25, 14, -31, 16, -40, 16)
-
-[node name="ProneRifle" type="Polygon2D" parent="Player/ProneVisual"]
-color = Color(0.10, 0.12, 0.11, 1)
-polygon = PackedVector2Array(17, 14, 43, 14, 43, 17, 17, 17)
+position = Vector2(0, 14)
+scale = Vector2(1, 0.65)
+texture = ExtResource("7_prone_sprite")
 
 [node name="Enemy1" parent="." instance=ExtResource("5_enemy")]
 position = Vector2(600, 650)

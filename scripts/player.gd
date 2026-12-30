@@ -21,6 +21,7 @@ var cooldown_timer: float = 0.0
 var bomb_timer: float = 0.0
 var touch_move_x: float = 0.0
 var fire_held: bool = false
+var run_phase: float = 0.0
 
 var crouching: bool = false
 var prone: bool = false
@@ -87,6 +88,12 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     var half_width := (collision_shape.shape as RectangleShape2D).size.x / 2.0
     global_position.x = clampf(global_position.x, half_width, WORLD_WIDTH - half_width)
+
+    run_phase += delta * 14.0
+    var stance_offset := (STAND_HEIGHT - (collision_shape.shape as RectangleShape2D).size.y) / 2.0
+    sprite.position.y = stance_offset
+    if input_x != 0.0 and is_on_floor() and not prone:
+        sprite.position.y += roundf(sin(run_phase) * 1.5)
 
     if fire_held or Input.is_action_pressed("shoot"):
         trigger_fire()
@@ -183,6 +190,18 @@ func trigger_fire() -> void:
 
     if bullet.has_method("setup"):
         bullet.setup(get_aim_direction(), self)
+
+    var flash := Polygon2D.new()
+    flash.polygon = PackedVector2Array([Vector2(-3, -4), Vector2(5, -7), Vector2(13, 0), Vector2(5, 7), Vector2(-3, 4), Vector2(1, 0)])
+    flash.color = Color(1.0, 0.72, 0.22, 0.95)
+    flash.position = muzzle.global_position
+    flash.rotation = get_aim_direction().angle()
+    flash.z_index = 4
+    get_tree().current_scene.add_child(flash)
+
+    var flash_tween := flash.create_tween()
+    flash_tween.tween_property(flash, "modulate:a", 0.0, 0.07)
+    flash_tween.tween_callback(flash.queue_free)
 
 func throw_bomb() -> void:
     if bomb_timer > 0.0 or grenade_scene == null:

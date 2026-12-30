@@ -2,6 +2,9 @@
 extends Node2D
 
 @onready var player: CharacterBody2D = $Player
+@onready var camera: Camera2D = $Player/Camera2D
+@onready var mountains: Polygon2D = $DistantMountains
+@onready var skyline: Polygon2D = $RuinedSkyline
 
 var screen_size := Vector2.ZERO
 var touch_actions: Dictionary = {}
@@ -24,6 +27,10 @@ func _ready() -> void:
     _layout_controls()
 
 func _process(_delta: float) -> void:
+    var camera_scroll := maxf(0.0, camera.global_position.x - screen_size.x / 2.0)
+    mountains.position.x = camera_scroll * 0.68
+    skyline.position.x = camera_scroll * 0.43
+
     if hud_status == null or progress_bar == null:
         return
 

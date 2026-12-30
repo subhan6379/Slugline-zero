@@ -28,9 +28,10 @@ var prone: bool = false
 const STAND_HEIGHT := 60.0
 const CROUCH_HEIGHT := 38.0
 const PRONE_HEIGHT := 18.0
-const WORLD_WIDTH := 1280.0
+const WORLD_WIDTH := 3840.0
 
 func _ready() -> void:
+    add_to_group("player")
     setup_keyboard_controls()
 
     if collision_shape.shape is RectangleShape2D:

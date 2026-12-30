@@ -6,9 +6,11 @@ extends Area2D
 @export var lifetime: float = 1.6
 
 var direction := Vector2.RIGHT
+var shooter: Node2D = null
 
-func setup(dir: Vector2) -> void:
+func setup(dir: Vector2, source: Node2D = null) -> void:
     direction = dir.normalized()
+    shooter = source
     rotation = direction.angle()
 
 func _ready() -> void:
@@ -24,11 +26,17 @@ func _physics_process(delta: float) -> void:
     global_position += direction * speed * delta
 
 func _on_area_entered(area: Area2D) -> void:
+    if area == shooter:
+        return
+
     if area.has_method("take_damage"):
         area.take_damage(damage)
         queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
+    if body == shooter:
+        return
+
     if body.has_method("take_damage"):
         body.take_damage(damage)
 

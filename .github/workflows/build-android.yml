@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repo
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Godot 4.3 & Export Templates
+      - name: Install Godot 4.3
         run: |
           set -e
 
@@ -31,21 +31,20 @@ jobs:
 
           unzip -q "Godot_v${GODOT_VER}_linux.x86_64.zip"
 
-          sudo mv "Godot_v${GODOT_VER}_linux.x86_64" /usr/local/bin/godot
+          sudo mv Godot_v${GODOT_VER}_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
 
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
 
-          mkdir -p "$TEMPLATE_DIR" /tmp/templates
+          mkdir -p "$TEMPLATE_DIR" /tmp/godot_templates
 
-          unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
+          unzip -q Godot_v${GODOT_VER}_export_templates.tpz -d /tmp/godot_templates
 
-          cp -a /tmp/templates/templates/. "$TEMPLATE_DIR/"
-
-          echo "Checking Android export templates:"
-          ls -lh "$TEMPLATE_DIR/android_debug.apk"
+          cp -a /tmp/godot_templates/templates/. "$TEMPLATE_DIR/"
 
           godot --version
+
+          ls -lh "$TEMPLATE_DIR/android_debug.apk"
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -84,26 +83,21 @@ jobs:
             -storetype JKS \
             -dname "CN=Android Debug,O=Android,C=US"
 
-          ls -lh "$HOME/.android/debug.keystore"
-
-      - name: Prepare Godot Project & Export Preset
+      - name: Prepare Godot Project
         run: |
           set -e
+
+          mkdir -p build
 
           if [ ! -f project.godot ]; then
             cat << 'EOF' > project.godot
           config_version=5
 
           [application]
-
           config/name="Slugline Zero"
           config/features=PackedStringArray("4.3", "Mobile")
           EOF
           fi
-
-          KEYSTORE_FILE="$HOME/.android/debug.keystore"
-
-          mkdir -p build
 
           cat << EOF > export_presets.cfg
           [preset.0]
@@ -126,30 +120,24 @@ jobs:
 
           custom_template/debug=""
           custom_template/release=""
-
           gradle_build/use_gradle_build=false
-
           package/unique_name="com.subhan.sluglinezero"
           package/name="Slugline Zero"
-
           version/code=1
           version/name="1.0"
-
           architectures/armeabi-v7a=false
           architectures/arm64-v8a=true
           architectures/x86=false
           architectures/x86_64=false
-
-          keystore/debug="${KEYSTORE_FILE}"
+          keystore/debug="$HOME/.android/debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
-
           keystore/release=""
           keystore/release_user=""
           keystore/release_password=""
           EOF
 
-          echo "Project and Android export preset prepared."
+          echo "Project prepared."
 
       - name: Configure Godot Android Settings
         env:
@@ -170,26 +158,27 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-          echo "Godot Android settings configured."
-
-      - name: Import Godot Project
+      - name: Godot Import and Diagnostics
         run: |
-          set -e
+          mkdir -p build
 
-          godot --headless --editor --path . --quit --import
+          echo "Starting Godot editor diagnostics..."
+
+          godot --headless --editor --path . --quit --verbose \
+            2>&1 | tee build/editor.log || true
+
+          echo "Godot diagnostics completed."
 
       - name: Export Android APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          set -eo pipefail
-
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-
           mkdir -p build
 
           echo "Starting Android APK export..."
+
+          set +e
 
           godot --headless --verbose \
             --path . \
@@ -197,18 +186,42 @@ jobs:
             build/SluglineZero-debug.apk \
             2>&1 | tee build/export.log
 
-          echo "Checking APK..."
+          EXPORT_STATUS=${PIPESTATUS[0]}
 
-          test -s build/SluglineZero-debug.apk
+          echo "$EXPORT_STATUS" > build/export-status.txt
 
-          ls -lh build/SluglineZero-debug.apk
+          echo "Godot export exit code: $EXPORT_STATUS"
+
+          if [ "$EXPORT_STATUS" -ne 0 ]; then
+            echo "APK export failed."
+            exit "$EXPORT_STATUS"
+          fi
+
+          if [ ! -s build/SluglineZero-debug.apk ]; then
+            echo "APK file missing or empty."
+            exit 1
+          fi
 
           echo "APK BUILD SUCCESSFUL!"
+          ls -lh build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact
+        if: always() && hashFiles('build/SluglineZero-debug.apk') != ''
         uses: actions/upload-artifact@v4
         with:
           name: slugline-zero-debug-apk
           path: build/SluglineZero-debug.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Diagnostic Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slugline-zero-diagnostic-logs
+          path: |
+            build/editor.log
+            build/export.log
+            build/export-status.txt
+          if-no-files-found: warn
           retention-days: 14

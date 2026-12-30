@@ -31,7 +31,6 @@ jobs:
           mkdir -p "$TEMPLATE_DIR" /tmp/templates
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
           find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
-          echo "=== TEMPLATES ==="
           ls -la "$TEMPLATE_DIR"
 
       - name: Setup Android SDK
@@ -43,6 +42,7 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Generate Debug Keystore
         run: |
@@ -56,6 +56,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storetype PKCS12 \
             -dname "CN=Android Debug,O=Android,C=US"
+          ls -la "$HOME/.android/debug.keystore"
 
       - name: Prepare project & export_presets.cfg
         run: |
@@ -70,7 +71,7 @@ jobs:
           EOF
           fi
 
-          KEYSTORE_PATH="$HOME/.android/debug.keystore"
+          KEYSTORE_FILE="$HOME/.android/debug.keystore"
           cat << EOF > export_presets.cfg
           [preset.0]
 
@@ -94,13 +95,14 @@ jobs:
           package/name="Slugline Zero"
           architectures/arm64-v8a=true
           architectures/armeabi-v7a=false
-          keystore/debug="${KEYSTORE_PATH}"
+          keystore/debug="${KEYSTORE_FILE}"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
+          keystore/release=""
+          keystore/release_user=""
+          keystore/release_password=""
+          gradle_build/use_gradle_build=false
           EOF
-
-          echo "=== EXPORT PRESETS ==="
-          cat export_presets.cfg
 
       - name: Export Android APK
         env:
@@ -108,9 +110,21 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          mkdir -p build
+          mkdir -p build "$HOME/.config/godot"
+
+          cat << EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
           godot --headless --editor --quit --import || true
-          godot --headless --export-debug "Android" build/SluglineZero-debug.apk
+          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk 2>&1 | tee build/export.log
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

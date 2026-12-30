@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 @export var speed: float = 260.0
@@ -100,7 +101,9 @@ func update_stance() -> void:
     elif prone:
         height = PRONE_HEIGHT
 
-    collision_shape.shape.size.y = height
+    var player_shape := collision_shape.shape as RectangleShape2D
+    player_shape.size.y = height
+
     collision_shape.position.y = (STAND_HEIGHT - height) / 2.0
     sprite.position.y = (STAND_HEIGHT - height) / 2.0
     sprite.scale.y = height / STAND_HEIGHT

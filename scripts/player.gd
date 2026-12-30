@@ -90,7 +90,7 @@ func trigger_jump() -> void:
         velocity.y = jump_velocity
 
 func set_crouch(active: bool) -> void:
-    if crouching == active and not (active and prone):
+    if crouching == active:
         return
 
     crouching = active
@@ -101,7 +101,7 @@ func set_crouch(active: bool) -> void:
     update_stance()
 
 func set_prone(active: bool) -> void:
-    if prone == active and not (active and crouching):
+    if prone == active:
         return
 
     prone = active
@@ -148,7 +148,7 @@ func trigger_fire() -> void:
     bullet.global_position = muzzle.global_position
 
     if bullet.has_method("setup"):
-        bullet.setup(get_aim_direction())
+        bullet.setup(get_aim_direction(), self)
 
 func throw_bomb() -> void:
     if bomb_timer > 0.0 or grenade_scene == null:
@@ -161,4 +161,4 @@ func throw_bomb() -> void:
     grenade.global_position = muzzle.global_position
 
     if grenade.has_method("setup"):
-        grenade.setup(get_aim_direction())
+        grenade.setup(get_aim_direction(), self)

@@ -1,3 +1,4 @@
+
 name: Build Slugline Zero Android APK
 
 on:
@@ -8,6 +9,7 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -21,27 +23,32 @@ jobs:
       - name: Install Godot 4.3 & Export Templates
         run: |
           set -e
+
           GODOT_VER="4.3-stable"
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
 
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip"
+
           unzip -q "Godot_v${GODOT_VER}_linux.x86_64.zip"
-          mv "Godot_v${GODOT_VER}_linux.x86_64" /usr/local/bin/godot
+
+          sudo mv "Godot_v${GODOT_VER}_linux.x86_64" /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
 
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
+
           mkdir -p "$TEMPLATE_DIR" /tmp/templates
+
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
-          if [ -d /tmp/templates/templates ]; then
-            mv /tmp/templates/templates/* "$TEMPLATE_DIR/"
-          else
-            find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
-          fi
+
+          cp -a /tmp/templates/templates/. "$TEMPLATE_DIR/"
+
+          echo "Checking Android export templates:"
           ls -lh "$TEMPLATE_DIR/android_debug.apk"
+
+          godot --version
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: ''
 
       - name: Install Android SDK Packages
         env:
@@ -49,27 +56,40 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           set -e
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          yes | sdkmanager --licenses || true
+
+          sdkmanager --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
 
       - name: Generate Debug Keystore
         run: |
           set -e
+
           mkdir -p "$HOME/.android"
-          rm -f "$HOME/.android/debug.keystore"
+
           keytool -genkeypair -v \
             -keystore "$HOME/.android/debug.keystore" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
             -storetype JKS \
             -dname "CN=Android Debug,O=Android,C=US"
-          ls -la "$HOME/.android/debug.keystore"
 
-      - name: Prepare project & export_presets.cfg
+          ls -lh "$HOME/.android/debug.keystore"
+
+      - name: Prepare Godot Project & Export Preset
         run: |
           set -e
+
           if [ ! -f project.godot ]; then
             cat << 'EOF' > project.godot
           config_version=5
@@ -82,6 +102,9 @@ jobs:
           fi
 
           KEYSTORE_FILE="$HOME/.android/debug.keystore"
+
+          mkdir -p build
+
           cat << EOF > export_presets.cfg
           [preset.0]
 
@@ -103,32 +126,38 @@ jobs:
 
           custom_template/debug=""
           custom_template/release=""
+
+          gradle_build/use_gradle_build=false
+
           package/unique_name="com.subhan.sluglinezero"
           package/name="Slugline Zero"
+
           version/code=1
           version/name="1.0"
-          architectures/arm64-v8a=true
+
           architectures/armeabi-v7a=false
-          architectures/x86_64=false
+          architectures/arm64-v8a=true
           architectures/x86=false
+          architectures/x86_64=false
+
           keystore/debug="${KEYSTORE_FILE}"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
+
           keystore/release=""
           keystore/release_user=""
           keystore/release_password=""
-          gradle_build/use_gradle_build=false
           EOF
 
-      - name: Export Android APK
+          echo "Project and Android export preset prepared."
+
+      - name: Configure Godot Android Settings
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          set -eo pipefail
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb start-server || true
-          mkdir -p build "$HOME/.config/godot"
+          set -e
+
+          mkdir -p "$HOME/.config/godot"
 
           cat << EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
           [gd_resource type="EditorSettings" format=3]
@@ -141,9 +170,40 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-          godot --headless --editor --quit --import || true
-          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk 2>&1 | tee build/export.log
+          echo "Godot Android settings configured."
+
+      - name: Import Godot Project
+        run: |
+          set -e
+
+          godot --headless --editor --path . --quit --import
+
+      - name: Export Android APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          set -eo pipefail
+
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+
+          mkdir -p build
+
+          echo "Starting Android APK export..."
+
+          godot --headless --verbose \
+            --path . \
+            --export-debug "Android" \
+            build/SluglineZero-debug.apk \
+            2>&1 | tee build/export.log
+
+          echo "Checking APK..."
+
+          test -s build/SluglineZero-debug.apk
+
           ls -lh build/SluglineZero-debug.apk
+
+          echo "APK BUILD SUCCESSFUL!"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -151,3 +211,4 @@ jobs:
           name: slugline-zero-debug-apk
           path: build/SluglineZero-debug.apk
           if-no-files-found: error
+          retention-days: 14

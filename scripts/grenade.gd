@@ -8,7 +8,7 @@ extends Area2D
 var velocity := Vector2.ZERO
 var gravity_strength: float = 900.0
 
-func setup(direction: Vector2) -> void:
+func setup(direction: Vector2, _source: Node2D = null) -> void:
     velocity = direction.normalized() * 420.0
     velocity.y -= 180.0
 

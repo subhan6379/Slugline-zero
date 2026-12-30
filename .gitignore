@@ -1,0 +1,5 @@
+.godot/
+build/*.apk
+build/*.idsig
+build/export.log
+build/editor.log

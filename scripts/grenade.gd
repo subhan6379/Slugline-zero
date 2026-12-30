@@ -6,11 +6,9 @@ extends Area2D
 @export var explosion_radius: float = 110.0
 
 var velocity := Vector2.ZERO
-var gravity := 900.0
-var shooter: Node2D = null
+var gravity_strength: float = 900.0
 
-func setup(direction: Vector2, source: Node2D = null) -> void:
-    shooter = source
+func setup(direction: Vector2) -> void:
     velocity = direction.normalized() * 420.0
     velocity.y -= 180.0
 
@@ -24,7 +22,7 @@ func _ready() -> void:
         explode()
 
 func _physics_process(delta: float) -> void:
-    velocity.y += gravity * delta
+    velocity.y += gravity_strength * delta
     global_position += velocity * delta
     rotation += 4.0 * delta
 
@@ -44,9 +42,6 @@ func explode() -> void:
     query.shape = circle
     query.transform = Transform2D(0.0, global_position)
     query.collision_mask = collision_mask
-
-    if shooter != null and is_instance_valid(shooter):
-        query.exclude = [shooter.get_rid()]
 
     var results := get_world_2d().direct_space_state.intersect_shape(query)
 

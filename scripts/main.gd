@@ -1,3 +1,4 @@
+
 extends Node2D
 
 @onready var player = $Player
@@ -18,9 +19,10 @@ func create_mobile_controls() -> void:
 
     var screen_size := get_viewport_rect().size
 
-    # Left side movement and aiming
-    var left_button = add_button(ui, "LEFT",
-        Vector2(25, screen_size.y - 85))
+    # LEFT
+    var left_button = add_button(
+        ui, "LEFT", Vector2(25, screen_size.y - 145)
+    )
     left_button.button_down.connect(func():
         player.set_touch_move(-1.0)
     )
@@ -28,8 +30,10 @@ func create_mobile_controls() -> void:
         player.set_touch_move(0.0)
     )
 
-    var right_button = add_button(ui, "RIGHT",
-        Vector2(115, screen_size.y - 85))
+    # RIGHT
+    var right_button = add_button(
+        ui, "RIGHT", Vector2(115, screen_size.y - 145)
+    )
     right_button.button_down.connect(func():
         player.set_touch_move(1.0)
     )
@@ -37,8 +41,10 @@ func create_mobile_controls() -> void:
         player.set_touch_move(0.0)
     )
 
-    var up_button = add_button(ui, "UP",
-        Vector2(70, screen_size.y - 150))
+    # UP
+    var up_button = add_button(
+        ui, "UP", Vector2(70, screen_size.y - 205)
+    )
     up_button.button_down.connect(func():
         player.set_touch_aim(Vector2(0, -1))
     )
@@ -46,8 +52,10 @@ func create_mobile_controls() -> void:
         player.set_touch_aim(Vector2.ZERO)
     )
 
-    var down_button = add_button(ui, "DOWN",
-        Vector2(70, screen_size.y - 20))
+    # DOWN
+    var down_button = add_button(
+        ui, "DOWN", Vector2(70, screen_size.y - 85)
+    )
     down_button.button_down.connect(func():
         player.set_touch_aim(Vector2(0, 1))
     )
@@ -55,9 +63,10 @@ func create_mobile_controls() -> void:
         player.set_touch_aim(Vector2.ZERO)
     )
 
-    # Right side combat controls
-    var fire_button = add_button(ui, "FIRE",
-        Vector2(screen_size.x - 105, screen_size.y - 150))
+    # FIRE
+    var fire_button = add_button(
+        ui, "FIRE", Vector2(screen_size.x - 105, screen_size.y - 150)
+    )
     fire_button.button_down.connect(func():
         player.set_fire_pressed(true)
     )
@@ -65,20 +74,23 @@ func create_mobile_controls() -> void:
         player.set_fire_pressed(false)
     )
 
-    add_button(ui, "JUMP",
-        Vector2(screen_size.x - 105, screen_size.y - 85)
+    # JUMP
+    add_button(
+        ui, "JUMP", Vector2(screen_size.x - 105, screen_size.y - 85)
     ).pressed.connect(func():
         player.trigger_jump()
     )
 
-    add_button(ui, "BOMB",
-        Vector2(screen_size.x - 195, screen_size.y - 150)
+    # BOMB
+    add_button(
+        ui, "BOMB", Vector2(screen_size.x - 195, screen_size.y - 150)
     ).pressed.connect(func():
         player.throw_bomb()
     )
 
-    add_button(ui, "CROUCH",
-        Vector2(screen_size.x - 285, screen_size.y - 85)
+    # CROUCH
+    add_button(
+        ui, "CROUCH", Vector2(screen_size.x - 285, screen_size.y - 85)
     ).pressed.connect(func():
         crouch_active = not crouch_active
         prone_active = false
@@ -86,8 +98,9 @@ func create_mobile_controls() -> void:
         player.set_prone(false)
     )
 
-    add_button(ui, "PRONE",
-        Vector2(screen_size.x - 195, screen_size.y - 85)
+    # PRONE
+    add_button(
+        ui, "PRONE", Vector2(screen_size.x - 195, screen_size.y - 85)
     ).pressed.connect(func():
         prone_active = not prone_active
         crouch_active = false
@@ -95,8 +108,11 @@ func create_mobile_controls() -> void:
         player.set_crouch(false)
     )
 
-func add_button(parent: Control, label: String,
-        button_position: Vector2) -> Button:
+func add_button(
+    parent: Control,
+    label: String,
+    button_position: Vector2
+) -> Button:
 
     var button := Button.new()
     button.text = label

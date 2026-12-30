@@ -1,5 +1,5 @@
 
-; Slugline Zero - Project Configuration
+; Engine configuration file.
 
 config_version=5
 
@@ -14,8 +14,8 @@ config/icon="res://assets/icon/Screenshot 2026-12-30 6.26.11 PM.png"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/handheld/orientation=0
 window/stretch/mode="canvas_items"
-window/handheld/orientation=1
 
 [input]
 
@@ -23,14 +23,17 @@ move_left={
 "deadzone": 0.5,
 "events": []
 }
+
 move_right={
 "deadzone": 0.5,
 "events": []
 }
+
 jump={
 "deadzone": 0.5,
 "events": []
 }
+
 shoot={
 "deadzone": 0.5,
 "events": []

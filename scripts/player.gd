@@ -29,6 +29,8 @@ const CROUCH_HEIGHT := 38.0
 const PRONE_HEIGHT := 18.0
 
 func _ready() -> void:
+    setup_keyboard_controls()
+
     if collision_shape.shape is RectangleShape2D:
         collision_shape.shape = collision_shape.shape.duplicate()
     else:
@@ -37,6 +39,18 @@ func _ready() -> void:
 
     update_stance()
     update_aim()
+
+func setup_keyboard_controls() -> void:
+    _add_key_action("move_left", [KEY_A, KEY_LEFT])
+    _add_key_action("move_right", [KEY_D, KEY_RIGHT])
+    _add_key_action("jump", [KEY_W, KEY_UP, KEY_SPACE])
+    _add_key_action("shoot", [KEY_F, KEY_ENTER])
+
+func _add_key_action(action: StringName, keycodes: Array) -> void:
+    for keycode in keycodes:
+        var event := InputEventKey.new()
+        event.keycode = keycode
+        InputMap.action_add_event(action, event)
 
 func _physics_process(delta: float) -> void:
     cooldown_timer = maxf(0.0, cooldown_timer - delta)

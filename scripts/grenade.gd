@@ -1,3 +1,4 @@
+
 extends Area2D
 
 @export var fuse_time: float = 2.0
@@ -6,8 +7,10 @@ extends Area2D
 
 var velocity := Vector2.ZERO
 var gravity := 900.0
+var shooter: Node2D = null
 
-func setup(direction: Vector2) -> void:
+func setup(direction: Vector2, source: Node2D = null) -> void:
+    shooter = source
     velocity = direction.normalized() * 420.0
     velocity.y -= 180.0
 
@@ -41,6 +44,9 @@ func explode() -> void:
     query.shape = circle
     query.transform = Transform2D(0.0, global_position)
     query.collision_mask = collision_mask
+
+    if shooter != null and is_instance_valid(shooter):
+        query.exclude = [shooter.get_rid()]
 
     var results := get_world_2d().direct_space_state.intersect_shape(query)
 

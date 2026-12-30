@@ -1,13 +1,18 @@
 
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="3_bullet"]
 [ext_resource type="PackedScene" path="res://scenes/grenade.tscn" id="4_grenade"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5_enemy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.svg" id="6_player_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_prone.svg" id="7_prone_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/supply_crate.svg" id="8_crate_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armored_wreck.svg" id="9_wreck_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
-size = Vector2(1280, 40)
+size = Vector2(3840, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(40, 60)
@@ -17,15 +22,29 @@ script = ExtResource("1_main")
 
 [node name="Sky" type="Polygon2D" parent="."]
 color = Color(0.055, 0.09, 0.12, 1)
-polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 680, 0, 680)
+polygon = PackedVector2Array(0, 0, 3840, 0, 3840, 680, 0, 680)
 
 [node name="DistantMountains" type="Polygon2D" parent="."]
 color = Color(0.12, 0.17, 0.17, 1)
-polygon = PackedVector2Array(0, 440, 170, 300, 310, 420, 490, 270, 680, 430, 870, 300, 1050, 420, 1180, 330, 1280, 410, 1280, 680, 0, 680)
+polygon = PackedVector2Array(0, 440, 170, 300, 310, 420, 490, 270, 680, 430, 870, 300, 1050, 420, 1180, 330, 1280, 410, 1450, 300, 1590, 420, 1770, 270, 1960, 430, 2150, 300, 2330, 420, 2460, 330, 2560, 410, 2730, 300, 2870, 420, 3050, 270, 3240, 430, 3430, 300, 3610, 420, 3740, 330, 3840, 410, 3840, 680, 0, 680)
+
+[node name="SunGlow" type="Polygon2D" parent="."]
+position = Vector2(1900, 390)
+color = Color(0.93, 0.40, 0.16, 0.18)
+polygon = PackedVector2Array(0, -150, 58, -138, 106, -106, 138, -58, 150, 0, 138, 58, 106, 106, 58, 138, 0, 150, -58, 138, -106, 106, -138, 58, -150, 0, -138, -58, -106, -106, -58, -138)
+
+[node name="Sun" type="Polygon2D" parent="."]
+position = Vector2(1900, 390)
+color = Color(0.97, 0.58, 0.28, 0.58)
+polygon = PackedVector2Array(0, -72, 28, -66, 51, -51, 66, -28, 72, 0, 66, 28, 51, 51, 28, 66, 0, 72, -28, 66, -51, 51, -66, 28, -72, 0, -66, -28, -51, -51, -28, -66)
+
+[node name="RuinedSkyline" type="Polygon2D" parent="."]
+color = Color(0.075, 0.115, 0.12, 1)
+polygon = PackedVector2Array(0, 535, 0, 485, 80, 485, 80, 440, 170, 440, 170, 500, 250, 500, 250, 420, 335, 420, 335, 475, 420, 475, 420, 390, 510, 390, 510, 520, 610, 520, 610, 450, 700, 450, 700, 485, 790, 485, 790, 425, 870, 425, 870, 530, 970, 530, 970, 470, 1060, 470, 1060, 400, 1140, 400, 1140, 525, 1280, 525, 1280, 485, 1360, 485, 1360, 440, 1450, 440, 1450, 500, 1530, 500, 1530, 420, 1615, 420, 1615, 475, 1700, 475, 1700, 390, 1790, 390, 1790, 520, 1890, 520, 1890, 450, 1980, 450, 1980, 485, 2070, 485, 2070, 425, 2150, 425, 2150, 530, 2250, 530, 2250, 470, 2340, 470, 2340, 400, 2420, 400, 2420, 525, 2560, 525, 2560, 485, 2640, 485, 2640, 440, 2730, 440, 2730, 500, 2810, 500, 2810, 420, 2895, 420, 2895, 475, 2980, 475, 2980, 390, 3070, 390, 3070, 520, 3170, 520, 3170, 450, 3260, 450, 3260, 485, 3350, 485, 3350, 425, 3430, 425, 3430, 530, 3530, 530, 3530, 470, 3620, 470, 3620, 400, 3700, 400, 3700, 525, 3840, 525, 3840, 680, 0, 680)
 
 [node name="FarGround" type="Polygon2D" parent="."]
 color = Color(0.16, 0.20, 0.16, 1)
-polygon = PackedVector2Array(0, 560, 1280, 520, 1280, 680, 0, 680)
+polygon = PackedVector2Array(0, 560, 1280, 520, 2560, 560, 3840, 520, 3840, 680, 0, 680)
 
 [node name="BattlefieldCover" type="Polygon2D" parent="."]
 position = Vector2(820, 610)
@@ -42,25 +61,39 @@ position = Vector2(820, 600)
 color = Color(0.58, 0.48, 0.30, 1)
 polygon = PackedVector2Array(-65, 0, -60, -20, -20, -25, 20, -20, 65, -15, 68, 0)
 
-[node name="Crate" type="Polygon2D" parent="."]
-position = Vector2(1080, 635)
-color = Color(0.30, 0.23, 0.14, 1)
-polygon = PackedVector2Array(-35, -45, 35, -45, 35, 0, -35, 0)
+[node name="Crate" type="Sprite2D" parent="."]
+position = Vector2(1080, 660)
+texture = ExtResource("8_crate_sprite")
 
-[node name="CrateDetail" type="Polygon2D" parent="."]
-position = Vector2(1080, 635)
-color = Color(0.48, 0.36, 0.20, 1)
-polygon = PackedVector2Array(-29, -39, 29, -39, 29, -34, -29, -34, -29, -5, 29, -5, 29, 0, -29, 0)
+[node name="Cover2" type="Polygon2D" parent="."]
+position = Vector2(1780, 620)
+color = Color(0.30, 0.28, 0.20, 1)
+polygon = PackedVector2Array(-115, 0, -95, -32, -62, -45, -25, -36, 18, -50, 62, -34, 96, -42, 115, 0)
+
+[node name="Crate2" type="Sprite2D" parent="."]
+position = Vector2(2420, 658)
+texture = ExtResource("8_crate_sprite")
+scale = Vector2(1.1, 1.1)
+
+[node name="ArmoredWreck" type="Sprite2D" parent="."]
+position = Vector2(2180, 637)
+texture = ExtResource("9_wreck_sprite")
+scale = Vector2(1.45, 1.15)
+
+[node name="Cover3" type="Polygon2D" parent="."]
+position = Vector2(3210, 620)
+color = Color(0.30, 0.28, 0.20, 1)
+polygon = PackedVector2Array(-105, 0, -85, -30, -52, -44, -15, -36, 25, -48, 65, -32, 90, -40, 105, 0)
 
 [node name="Floor" type="StaticBody2D" parent="."]
-position = Vector2(640, 700)
+position = Vector2(1920, 700)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
 
 [node name="Polygon2D" type="Polygon2D" parent="Floor"]
 color = Color(0.18, 0.22, 0.16, 1)
-polygon = PackedVector2Array(-640, -20, 640, -20, 640, 20, -640, 20)
+polygon = PackedVector2Array(-1920, -20, 1920, -20, 1920, 20, -1920, 20)
 
 [node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(200, 650)
@@ -68,42 +101,40 @@ script = ExtResource("2_player")
 bullet_scene = ExtResource("3_bullet")
 grenade_scene = ExtResource("4_grenade")
 
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0
+limit_left = 0
+limit_top = 0
+limit_right = 3840
+limit_bottom = 720
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Sprite2D" type="Node2D" parent="Player"]
-
-[node name="Legs" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.20, 0.25, 0.17, 1)
-polygon = PackedVector2Array(-12, 10, 0, 10, -3, 30, -14, 30, -16, 25)
-
-[node name="LegsRight" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.26, 0.30, 0.20, 1)
-polygon = PackedVector2Array(0, 10, 12, 10, 16, 25, 13, 30, 3, 30)
-
-[node name="Body" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.25, 0.34, 0.22, 1)
-polygon = PackedVector2Array(-12, -20, 12, -20, 15, 12, 9, 20, -10, 20, -15, 10)
-
-[node name="Vest" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.37, 0.40, 0.25, 1)
-polygon = PackedVector2Array(-9, -15, 9, -15, 11, 10, -10, 10)
-
-[node name="Head" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.68, 0.48, 0.32, 1)
-polygon = PackedVector2Array(-8, -32, 8, -32, 9, -20, 5, -15, -5, -15, -9, -20)
-
-[node name="Helmet" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.22, 0.30, 0.18, 1)
-polygon = PackedVector2Array(-11, -27, -8, -38, 7, -38, 12, -27, 7, -25, -8, -25)
-
-[node name="Arm" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.29, 0.37, 0.23, 1)
-polygon = PackedVector2Array(7, -15, 17, -11, 24, -3, 19, 2, 10, -5)
-
-[node name="Rifle" type="Polygon2D" parent="Player/Sprite2D"]
-color = Color(0.10, 0.12, 0.11, 1)
-polygon = PackedVector2Array(12, -9, 36, -9, 36, -5, 12, -5)
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource("6_player_sprite")
 
 [node name="Muzzle" type="Marker2D" parent="Player"]
 position = Vector2(28, -8)
+
+[node name="ProneVisual" type="Sprite2D" parent="Player"]
+visible = false
+position = Vector2(0, 14)
+scale = Vector2(1, 0.65)
+texture = ExtResource("7_prone_sprite")
+
+[node name="Enemy1" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(600, 650)
+
+[node name="Enemy2" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(1350, 650)
+
+[node name="Enemy3" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(2050, 650)
+
+[node name="Enemy4" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(2750, 650)
+
+[node name="Enemy5" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(3500, 650)

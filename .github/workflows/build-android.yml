@@ -36,6 +36,7 @@ jobs:
           else
             find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
           fi
+          ls -lh "$TEMPLATE_DIR/android_debug.apk"
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -64,6 +65,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storetype JKS \
             -dname "CN=Android Debug,O=Android,C=US"
+          ls -la "$HOME/.android/debug.keystore"
 
       - name: Prepare project & export_presets.cfg
         run: |
@@ -123,8 +125,9 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          set -e
+          set -eo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server || true
           mkdir -p build "$HOME/.config/godot"
 
           cat << EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
@@ -133,12 +136,13 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
 
           godot --headless --editor --quit --import || true
-          godot --headless --export-debug "Android" build/SluglineZero-debug.apk 2>&1 | tee build/export.log
-          echo "=== EXPORT LOG ERRORS ==="
-          grep -i -E "error|warn|keystore|sdk|gradle|aapt|apksigner" build/export.log || true
+          godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk 2>&1 | tee build/export.log
           ls -lh build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact

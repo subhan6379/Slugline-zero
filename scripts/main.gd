@@ -31,6 +31,7 @@ func create_mobile_controls() -> void:
     for label in ["LEFT", "RIGHT", "UP", "DOWN", "JUMP", "FIRE", "BOMB", "CROUCH", "PRONE"]:
         var button := Button.new()
         button.text = label
+        button.toggle_mode = true
         button.focus_mode = Control.FOCUS_NONE
         button.mouse_filter = Control.MOUSE_FILTER_IGNORE
         button.add_theme_font_size_override("font_size", 13)
@@ -103,32 +104,30 @@ func _press_touch(index: int, pos: Vector2) -> void:
         return
 
     touch_actions[index] = action
-    _set_action(action, true)
+    _refresh_actions()
 
 func _release_touch(index: int) -> void:
     if not touch_actions.has(index):
         return
 
-    var action: String = touch_actions[index]
     touch_actions.erase(index)
-
-    if not touch_actions.values().has(action):
-        _set_action(action, false)
+    _refresh_actions()
 
 func _move_touch(index: int, pos: Vector2) -> void:
     if not touch_actions.has(index):
         return
 
-    var old_action: String = touch_actions[index]
     var new_action := _find_button(pos)
 
-    if old_action == new_action:
+    if touch_actions[index] == new_action:
         return
 
-    _release_touch(index)
+    if new_action == "":
+        touch_actions.erase(index)
+    else:
+        touch_actions[index] = new_action
 
-    if new_action != "":
-        _press_touch(index, pos)
+    _refresh_actions()
 
 func _find_button(pos: Vector2) -> String:
     for label in button_rects:
@@ -136,11 +135,10 @@ func _find_button(pos: Vector2) -> String:
             return label
     return ""
 
-func _set_action(action: String, pressed: bool) -> void:
-    active_actions[action] = pressed
-
-    var button: Button = buttons[action]
-    button.button_pressed = pressed
+func _refresh_actions() -> void:
+    for label in active_actions:
+        active_actions[label] = touch_actions.values().has(label)
+        buttons[label].button_pressed = active_actions[label]
 
     var left := bool(active_actions["LEFT"])
     var right := bool(active_actions["RIGHT"])
@@ -151,11 +149,20 @@ func _set_action(action: String, pressed: bool) -> void:
     player.set_touch_aim(Vector2(0, float(down) - float(up)))
     player.set_fire_pressed(active_actions["FIRE"])
 
-    if action == "JUMP" and pressed:
-        player.trigger_jump()
-
-    if action == "BOMB" and pressed:
-        player.throw_bomb()
-
     player.set_crouch(active_actions["CROUCH"] and not active_actions["PRONE"])
     player.set_prone(active_actions["PRONE"] and not active_actions["CROUCH"])
+
+    if active_actions["JUMP"] and not previous_actions["JUMP"]:
+        player.trigger_jump()
+
+    if active_actions["BOMB"] and not previous_actions["BOMB"]:
+        player.throw_bomb()
+
+    previous_actions.clear()
+    for label in active_actions:
+        previous_actions[label] = active_actions[label]
+
+var previous_actions: Dictionary = {
+    "JUMP": false,
+    "BOMB": false
+}

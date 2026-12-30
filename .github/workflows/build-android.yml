@@ -20,6 +20,7 @@ jobs:
 
       - name: Install Godot 4.3 & Export Templates
         run: |
+          set -e
           GODOT_VER="4.3-stable"
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
 
@@ -30,7 +31,11 @@ jobs:
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
           mkdir -p "$TEMPLATE_DIR" /tmp/templates
           unzip -q "Godot_v${GODOT_VER}_export_templates.tpz" -d /tmp/templates
-          find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
+          if [ -d /tmp/templates/templates ]; then
+            mv /tmp/templates/templates/* "$TEMPLATE_DIR/"
+          else
+            find /tmp/templates -type f -exec mv -t "$TEMPLATE_DIR" {} +
+          fi
           ls -la "$TEMPLATE_DIR"
 
       - name: Setup Android SDK
@@ -39,13 +44,18 @@ jobs:
           packages: ''
 
       - name: Install Android SDK Packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          set -e
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Generate Debug Keystore
         run: |
+          set -e
           mkdir -p "$HOME/.android"
           rm -f "$HOME/.android/debug.keystore"
           keytool -genkeypair -v \
@@ -60,6 +70,7 @@ jobs:
 
       - name: Prepare project & export_presets.cfg
         run: |
+          set -e
           if [ ! -f project.godot ]; then
             cat << 'EOF' > project.godot
           config_version=5
@@ -109,6 +120,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          set -e
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p build "$HOME/.config/godot"
 
@@ -123,11 +135,20 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
+          echo "Checking keystore, SDK, and templates..."
+          ls -la "$HOME/.android/debug.keystore"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable"
+
           godot --headless --editor --quit --import || true
           godot --headless --verbose --export-debug "Android" build/SluglineZero-debug.apk 2>&1 | tee build/export.log
+
+          echo "Checking built APK..."
+          ls -lh build/SluglineZero-debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: slugline-zero-debug-apk
           path: build/SluglineZero-debug.apk
+          if-no-files-found: error

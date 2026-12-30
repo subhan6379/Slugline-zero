@@ -29,7 +29,12 @@ const CROUCH_HEIGHT := 38.0
 const PRONE_HEIGHT := 18.0
 
 func _ready() -> void:
-    collision_shape.shape = collision_shape.shape.duplicate()
+    if collision_shape.shape is RectangleShape2D:
+        collision_shape.shape = collision_shape.shape.duplicate()
+    else:
+        push_error("Player collision must be RectangleShape2D.")
+        return
+
     update_stance()
     update_aim()
 
@@ -47,7 +52,7 @@ func _physics_process(delta: float) -> void:
 
     if input_x != 0.0:
         facing = 1 if input_x > 0.0 else -1
-        sprite.scale.x = float(facing)
+        update_sprite_direction()
         update_aim()
 
     var move_speed := speed
@@ -59,13 +64,16 @@ func _physics_process(delta: float) -> void:
 
     velocity.x = input_x * move_speed
 
-    if Input.is_action_just_pressed("jump") and is_on_floor():
+    if Input.is_action_just_pressed("jump"):
         trigger_jump()
 
     move_and_slide()
 
     if fire_held or Input.is_action_pressed("shoot"):
         trigger_fire()
+
+func update_sprite_direction() -> void:
+    sprite.scale.x = float(facing)
 
 func set_touch_move(value: float) -> void:
     touch_move_x = clampf(value, -1.0, 1.0)
@@ -82,15 +90,25 @@ func trigger_jump() -> void:
         velocity.y = jump_velocity
 
 func set_crouch(active: bool) -> void:
+    if crouching == active and not (active and prone):
+        return
+
     crouching = active
+
     if active:
         prone = false
+
     update_stance()
 
 func set_prone(active: bool) -> void:
+    if prone == active and not (active and crouching):
+        return
+
     prone = active
+
     if active:
         crouching = false
+
     update_stance()
 
 func update_stance() -> void:
@@ -104,9 +122,11 @@ func update_stance() -> void:
     var player_shape := collision_shape.shape as RectangleShape2D
     player_shape.size.y = height
 
-    collision_shape.position.y = (STAND_HEIGHT - height) / 2.0
-    sprite.position.y = (STAND_HEIGHT - height) / 2.0
-    sprite.scale.y = height / STAND_HEIGHT
+    var offset := (STAND_HEIGHT - height) / 2.0
+
+    collision_shape.position.y = offset
+    sprite.position.y = offset
+    sprite.scale = Vector2(float(facing), height / STAND_HEIGHT)
 
     update_aim()
 

@@ -1,10 +1,11 @@
-
 extends CharacterBody2D
 
 @export var speed: float = 260.0
 @export var jump_velocity: float = -480.0
 @export var fire_cooldown: float = 0.16
+@export var bomb_cooldown: float = 1.5
 @export var bullet_scene: PackedScene
+@export var grenade_scene: PackedScene
 
 @onready var muzzle: Marker2D = $Muzzle
 @onready var sprite: Node2D = $Sprite2D
@@ -12,40 +13,47 @@ extends CharacterBody2D
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var facing: int = 1
+var aim_vertical: float = 0.0
+
 var cooldown_timer: float = 0.0
+var bomb_timer: float = 0.0
 var touch_move_x: float = 0.0
 var fire_held: bool = false
+
 var crouching: bool = false
 var prone: bool = false
 
-const STAND_HEIGHT = 60.0
-const CROUCH_HEIGHT = 38.0
-const PRONE_HEIGHT = 18.0
+const STAND_HEIGHT := 60.0
+const CROUCH_HEIGHT := 38.0
+const PRONE_HEIGHT := 18.0
 
 func _ready() -> void:
     collision_shape.shape = collision_shape.shape.duplicate()
+    update_stance()
+    update_aim()
 
 func _physics_process(delta: float) -> void:
-    cooldown_timer = max(0.0, cooldown_timer - delta)
+    cooldown_timer = maxf(0.0, cooldown_timer - delta)
+    bomb_timer = maxf(0.0, bomb_timer - delta)
 
     if not is_on_floor():
         velocity.y += gravity * delta
 
     var input_x := Input.get_axis("move_left", "move_right")
 
-    if abs(touch_move_x) > 0.1:
+    if absf(touch_move_x) > 0.1:
         input_x = touch_move_x
 
-    if input_x != 0:
-        facing = 1 if input_x > 0 else -1
-        sprite.scale.x = facing
-        muzzle.position.x = abs(muzzle.position.x) * facing
+    if input_x != 0.0:
+        facing = 1 if input_x > 0.0 else -1
+        sprite.scale.x = float(facing)
+        update_aim()
 
-    var move_speed = speed
+    var move_speed := speed
 
     if crouching:
         move_speed *= 0.5
-    if prone:
+    elif prone:
         move_speed = 0.0
 
     velocity.x = input_x * move_speed
@@ -60,6 +68,10 @@ func _physics_process(delta: float) -> void:
 
 func set_touch_move(value: float) -> void:
     touch_move_x = clampf(value, -1.0, 1.0)
+
+func set_touch_aim(direction: Vector2) -> void:
+    aim_vertical = clampf(direction.y, -1.0, 1.0)
+    update_aim()
 
 func set_fire_pressed(value: bool) -> void:
     fire_held = value
@@ -81,7 +93,7 @@ func set_prone(active: bool) -> void:
     update_stance()
 
 func update_stance() -> void:
-    var height = STAND_HEIGHT
+    var height := STAND_HEIGHT
 
     if crouching:
         height = CROUCH_HEIGHT
@@ -92,7 +104,15 @@ func update_stance() -> void:
     collision_shape.position.y = (STAND_HEIGHT - height) / 2.0
     sprite.position.y = (STAND_HEIGHT - height) / 2.0
     sprite.scale.y = height / STAND_HEIGHT
-    muzzle.position.y = -height / 2.0 + 8.0
+
+    update_aim()
+
+func update_aim() -> void:
+    muzzle.position.x = 28.0 * float(facing)
+    muzzle.position.y = -8.0 + (aim_vertical * 20.0)
+
+func get_aim_direction() -> Vector2:
+    return Vector2(float(facing), aim_vertical).normalized()
 
 func trigger_fire() -> void:
     if cooldown_timer > 0.0 or bullet_scene == null:
@@ -105,4 +125,17 @@ func trigger_fire() -> void:
     bullet.global_position = muzzle.global_position
 
     if bullet.has_method("setup"):
-        bullet.setup(facing)
+        bullet.setup(get_aim_direction())
+
+func throw_bomb() -> void:
+    if bomb_timer > 0.0 or grenade_scene == null:
+        return
+
+    bomb_timer = bomb_cooldown
+
+    var grenade = grenade_scene.instantiate()
+    get_tree().current_scene.add_child(grenade)
+    grenade.global_position = muzzle.global_position
+
+    if grenade.has_method("setup"):
+        grenade.setup(get_aim_direction())

@@ -1,20 +1,22 @@
 
 extends Node2D
 
-@onready var player = $Player
+@onready var player: CharacterBody2D = $Player
 
 var screen_size := Vector2.ZERO
 var touch_actions: Dictionary = {}
 var button_rects: Dictionary = {}
+var buttons: Dictionary = {}
 var active_actions: Dictionary = {}
 
-const MOVE_SIZE := Vector2(92, 62)
-const ACTION_SIZE := Vector2(96, 64)
-const FIRE_SIZE := Vector2(112, 76)
+const BUTTON_SIZE := Vector2(82, 58)
+const ACTION_SIZE := Vector2(88, 58)
+const FIRE_SIZE := Vector2(100, 68)
 
 func _ready() -> void:
-    screen_size = get_viewport_rect().size
+    get_viewport().size_changed.connect(_layout_controls)
     create_mobile_controls()
+    _layout_controls()
 
 func create_mobile_controls() -> void:
     var layer := CanvasLayer.new()
@@ -26,73 +28,84 @@ func create_mobile_controls() -> void:
     ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(ui)
 
-    add_button(ui, "LEFT", Vector2(25, screen_size.y - 135), MOVE_SIZE)
-    add_button(ui, "RIGHT", Vector2(125, screen_size.y - 135), MOVE_SIZE)
-    add_button(ui, "UP", Vector2(75, screen_size.y - 205), MOVE_SIZE)
-    add_button(ui, "DOWN", Vector2(75, screen_size.y - 65), MOVE_SIZE)
+    for label in ["LEFT", "RIGHT", "UP", "DOWN", "JUMP", "FIRE", "BOMB", "CROUCH", "PRONE"]:
+        var button := Button.new()
+        button.text = label
+        button.focus_mode = Control.FOCUS_NONE
+        button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        button.add_theme_font_size_override("font_size", 13)
+        button.add_theme_color_override("font_color", Color(0.95, 0.92, 0.78))
 
-    add_button(ui, "FIRE", Vector2(screen_size.x - 125, screen_size.y - 165), FIRE_SIZE)
-    add_button(ui, "JUMP", Vector2(screen_size.x - 125, screen_size.y - 78), ACTION_SIZE)
-    add_button(ui, "BOMB", Vector2(screen_size.x - 235, screen_size.y - 165), ACTION_SIZE)
-    add_button(ui, "CROUCH", Vector2(screen_size.x - 345, screen_size.y - 78), ACTION_SIZE)
-    add_button(ui, "PRONE", Vector2(screen_size.x - 235, screen_size.y - 78), ACTION_SIZE)
+        var normal := StyleBoxFlat.new()
+        normal.bg_color = Color(0.055, 0.075, 0.075, 0.88)
+        normal.border_color = Color(0.68, 0.55, 0.27)
+        normal.set_border_width_all(2)
+        normal.set_corner_radius_all(10)
 
-func add_button(parent: Control, label: String, pos: Vector2, button_size: Vector2) -> void:
-    var button := Button.new()
-    button.text = label
+        var pressed := StyleBoxFlat.new()
+        pressed.bg_color = Color(0.38, 0.30, 0.12, 1)
+        pressed.border_color = Color(1.0, 0.78, 0.30)
+        pressed.set_border_width_all(3)
+        pressed.set_corner_radius_all(10)
+
+        if label == "FIRE":
+            normal.bg_color = Color(0.35, 0.07, 0.055, 0.95)
+            normal.border_color = Color(0.95, 0.25, 0.15)
+            pressed.bg_color = Color(0.75, 0.12, 0.08)
+
+        button.add_theme_stylebox_override("normal", normal)
+        button.add_theme_stylebox_override("pressed", pressed)
+        button.add_theme_stylebox_override("hover", normal)
+
+        ui.add_child(button)
+        buttons[label] = button
+        active_actions[label] = false
+
+func _layout_controls() -> void:
+    screen_size = get_viewport_rect().size
+
+    if buttons.is_empty():
+        return
+
+    var margin := 18.0
+    var bottom := screen_size.y - 22.0
+
+    _place("LEFT", Vector2(margin, bottom - 125), BUTTON_SIZE)
+    _place("RIGHT", Vector2(margin + 92, bottom - 125), BUTTON_SIZE)
+    _place("UP", Vector2(margin + 46, bottom - 190), BUTTON_SIZE)
+    _place("DOWN", Vector2(margin + 46, bottom - 60), BUTTON_SIZE)
+
+    _place("FIRE", Vector2(screen_size.x - 112, bottom - 145), FIRE_SIZE)
+    _place("JUMP", Vector2(screen_size.x - 105, bottom - 65), ACTION_SIZE)
+    _place("BOMB", Vector2(screen_size.x - 215, bottom - 145), ACTION_SIZE)
+    _place("CROUCH", Vector2(screen_size.x - 310, bottom - 65), ACTION_SIZE)
+    _place("PRONE", Vector2(screen_size.x - 215, bottom - 65), ACTION_SIZE)
+
+func _place(label: String, pos: Vector2, size: Vector2) -> void:
+    var button: Button = buttons[label]
     button.position = pos
-    button.size = button_size
-    button.focus_mode = Control.FOCUS_NONE
-    button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    button.add_theme_font_size_override("font_size", 15)
-    button.add_theme_color_override("font_color", Color(0.95, 0.92, 0.78))
-
-    var normal := StyleBoxFlat.new()
-    normal.bg_color = Color(0.055, 0.075, 0.075, 0.88)
-    normal.border_color = Color(0.68, 0.55, 0.27, 1)
-    normal.set_border_width_all(2)
-    normal.set_corner_radius_all(10)
-    normal.content_margin_left = 5
-    normal.content_margin_right = 5
-
-    var pressed := StyleBoxFlat.new()
-    pressed.bg_color = Color(0.32, 0.28, 0.14, 0.95)
-    pressed.border_color = Color(1.0, 0.78, 0.30, 1)
-    pressed.set_border_width_all(3)
-    pressed.set_corner_radius_all(10)
-
-    if label == "FIRE":
-        normal.bg_color = Color(0.35, 0.07, 0.055, 0.95)
-        normal.border_color = Color(0.95, 0.25, 0.15, 1)
-        pressed.bg_color = Color(0.75, 0.12, 0.08, 1)
-
-    button.add_theme_stylebox_override("normal", normal)
-    button.add_theme_stylebox_override("pressed", pressed)
-    button.add_theme_stylebox_override("hover", normal)
-    parent.add_child(button)
-
-    button_rects[label] = Rect2(pos, button_size)
-    active_actions[label] = false
+    button.size = size
+    button_rects[label] = Rect2(pos, size)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            press_touch(event.index, event.position)
+            _press_touch(event.index, event.position)
         else:
-            release_touch(event.index)
+            _release_touch(event.index)
 
     elif event is InputEventScreenDrag:
-        update_touch_position(event.index, event.position)
+        _move_touch(event.index, event.position)
 
-func press_touch(index: int, position: Vector2) -> void:
-    var action := find_button(position)
+func _press_touch(index: int, pos: Vector2) -> void:
+    var action := _find_button(pos)
     if action == "":
         return
 
     touch_actions[index] = action
-    update_action(action, true)
+    _set_action(action, true)
 
-func release_touch(index: int) -> void:
+func _release_touch(index: int) -> void:
     if not touch_actions.has(index):
         return
 
@@ -100,49 +113,42 @@ func release_touch(index: int) -> void:
     touch_actions.erase(index)
 
     if not touch_actions.values().has(action):
-        update_action(action, false)
+        _set_action(action, false)
 
-func update_touch_position(index: int, position: Vector2) -> void:
+func _move_touch(index: int, pos: Vector2) -> void:
     if not touch_actions.has(index):
         return
 
     var old_action: String = touch_actions[index]
-    var new_action := find_button(position)
+    var new_action := _find_button(pos)
 
     if old_action == new_action:
         return
 
-    release_touch(index)
+    _release_touch(index)
 
     if new_action != "":
-        press_touch(index, position)
+        _press_touch(index, pos)
 
-func find_button(position: Vector2) -> String:
+func _find_button(pos: Vector2) -> String:
     for label in button_rects:
-        var rect: Rect2 = button_rects[label]
-        if rect.has_point(position):
+        if button_rects[label].has_point(pos):
             return label
-
     return ""
 
-func update_action(action: String, pressed: bool) -> void:
+func _set_action(action: String, pressed: bool) -> void:
     active_actions[action] = pressed
 
-    var move_value := 0.0
-    if active_actions["LEFT"]:
-        move_value -= 1.0
-    if active_actions["RIGHT"]:
-        move_value += 1.0
+    var button: Button = buttons[action]
+    button.button_pressed = pressed
 
-    player.set_touch_move(move_value)
+    var left := bool(active_actions["LEFT"])
+    var right := bool(active_actions["RIGHT"])
+    var up := bool(active_actions["UP"])
+    var down := bool(active_actions["DOWN"])
 
-    var aim_value := 0.0
-    if active_actions["UP"]:
-        aim_value -= 1.0
-    if active_actions["DOWN"]:
-        aim_value += 1.0
-
-    player.set_touch_aim(Vector2(0, aim_value))
+    player.set_touch_move(float(right) - float(left))
+    player.set_touch_aim(Vector2(0, float(down) - float(up)))
     player.set_fire_pressed(active_actions["FIRE"])
 
     if action == "JUMP" and pressed:
@@ -151,12 +157,5 @@ func update_action(action: String, pressed: bool) -> void:
     if action == "BOMB" and pressed:
         player.throw_bomb()
 
-    var crouch_active: bool = active_actions["CROUCH"]
-    var prone_active: bool = active_actions["PRONE"]
-
-    if crouch_active and prone_active:
-        crouch_active = false
-        prone_active = false
-
-    player.set_crouch(crouch_active)
-    player.set_prone(prone_active)
+    player.set_crouch(active_actions["CROUCH"] and not active_actions["PRONE"])
+    player.set_prone(active_actions["PRONE"] and not active_actions["CROUCH"])
